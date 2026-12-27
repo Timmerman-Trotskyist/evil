@@ -1,0 +1,69 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Approve Drafts</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div id="auth">
+    <input id="email" type="email" placeholder="Email" />
+    <input id="password" type="password" placeholder="Password" />
+    <button onclick="signIn()">Sign In</button>
+  </div>
+  <div id="app" style="display:none;">
+    <h2>Pending Drafts</h2>
+    <div id="list"></div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://fkgmxtgcdvglsovbxhuq.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_YOUR_KEY_HERE";
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    async function signIn() {
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return alert(error.message);
+      loadDrafts();
+    }
+
+    async function loadDrafts() {
+      document.getElementById("auth").style.display = "none";
+      document.getElementById("app").style.display = "block";
+      const { data, error } = await sb
+        .from("drafts")
+        .select("*")
+        .eq("status", "pending")
+        .order("created_at", { ascending: true });
+      if (error) return alert(error.message);
+
+      const list = document.getElementById("list");
+      list.innerHTML = data.map(d => `
+        <div style="border:1px solid #444;padding:12px;margin:8px 0;">
+          <div><b>${d.channel}</b> — ${d.sender_masked}</div>
+          <p><i>In:</i> ${d.incoming_text}</p>
+          <textarea id="t-${d.id}" rows="4" style="width:100%;">${d.draft_text}</textarea>
+          <button onclick="approve(${d.id})">Approve</button>
+        </div>
+      `).join("") || "<p>No pending drafts.</p>";
+    }
+
+    async function approve(id) {
+      const draft_text = document.getElementById("t-" + id).value;
+      const { error } = await sb
+        .from("drafts")
+        .update({ draft_text, status: "approved" })
+        .eq("id", id);
+      if (error) return alert(error.message);
+      loadDrafts();
+    }
+
+    sb.auth.getSession().then(({ data }) => {
+      if (data.session) loadDrafts();
+    });
+  </script>
+</body>
+</html>
