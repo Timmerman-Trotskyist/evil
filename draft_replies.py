@@ -12,7 +12,7 @@ MODELS = [
     "gemma-4-26b-a4b-it",  # Double-check exact model ID in AI Studio
 ]
 DISCORD_WEBHOOK_URL = os.environ["DISCORD_WEBHOOK_URL"]
-APPROVAL_URL = "https://your-username.github.io/your-repo/"
+APPROVAL_URL = "https://timmerman-trotskyist.github.io/evil/"
 
 HIGH_COUNT_THRESHOLD = 10
 MAX_AGE_HOURS = 6
